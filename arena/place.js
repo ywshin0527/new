@@ -1,0 +1,29 @@
+// 경기장: 모랫바닥, 돌담과 계단 자리, 기둥, 깃발, 나무 문
+import * as THREE from 'three/webgpu';
+import { texture, positionWorld, vec3, mix, smoothstep, uv, uniform, positionLocal, sin, attribute } from 'three/tsl';
+export const R = 24, PH = 3.6;
+export const pillars = [0, 1, 2, 3, 4].map(i => { const a = i / 5 * Math.PI * 2 + 0.63, d = i % 2 ? 10.5 : 8.5; return { x: Math.sin(a) * d, z: Math.cos(a) * d, r: 0.95 }; });
+
+export async function makePlace(scene, ld) {
+  const [sand, sandN, stone, stoneN] = await Promise.all(['sand', 'sand_n', 'stone', 'stone_n'].map(n => ld.loadAsync(`./${n}.jpg`)));
+  for (const t of [sand, sandN, stone, stoneN]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } sand.colorSpace = stone.colorSpace = THREE.SRGBColorSpace;
+  const time = uniform(0), add = (g, m, cast = true) => { const e = new THREE.Mesh(g, m); e.castShadow = cast; e.receiveShadow = true; scene.add(e); return e; };
+  // 바닥: 큰 얼룩을 섞어 무늬가 반복돼 보이지 않게
+  const fg = new THREE.CircleGeometry(R + 0.3, 96).rotateX(-Math.PI / 2); { const p = fg.attributes.position, u = fg.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 3.6, p.getZ(i) / 3.6); }
+  const fm = new THREE.MeshStandardNodeMaterial({ roughness: 1, normalMap: sandN }), xz = positionWorld.xz, big = texture(sand, xz.mul(0.021)).r.mul(0.6).add(texture(sand, xz.mul(0.063).add(0.4)).r.mul(0.4)), rim = smoothstep(R - 5, R, xz.length());
+  fm.colorNode = texture(sand, uv()).rgb.mul(mix(0.75, 1.75, big)).mul(vec3(1.12, 1.02, 0.86)).mul(rim.mul(0.35).oneMinus()); add(fg, fm, false);
+  // 돌: 깎은 옆모습을 돌려 만든다. 무늬 크기는 실제 길이에 맞춘다
+  const sm = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, normalMap: stoneN, side: THREE.DoubleSide }); sm.colorNode = texture(stone, uv()).rgb.mul(mix(vec3(0.62, 0.5, 0.36), vec3(1.05, 0.95, 0.8), smoothstep(0, 1.6, positionWorld.y)));
+  const ring = (P, n, s, ur) => { const v = [], t = [], ix = []; let L = 0; for (let k = 0; k < P.length - 1; k++) { const [a, b] = [P[k], P[k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i <= n; i++) { const q = i / n * Math.PI * 2; for (const [p, w] of [[a, L], [b, L + l]]) { v.push(Math.sin(q) * p[0], p[1], Math.cos(q) * p[0]); t.push(i / n * ur, w / s); } if (i < n) { const o = v.length / 3 - 2; ix.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } } L += l; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  add(ring([[R, -0.1], [R, 2.9], [R - 0.16, 2.9], [R - 0.16, 3.2], [R + 1, 3.2], [R + 1, 3.75], [R + 2.1, 3.75], [R + 2.1, 4.3], [R + 3.2, 4.3], [R + 3.2, 5.4], [R + 3.9, 5.4], [R + 3.9, -0.1]], 120, 2.6, 58), sm);
+  const pg = ring([[1.12, -0.05], [1.12, 0.32], [0.97, 0.42], [0.9, 3.05], [1.08, 3.15], [1.08, PH], [0, PH]], 40, 2.4, 3); for (const p of pillars) { const e = add(pg, sm); e.position.set(p.x, 0, p.z); e.rotation.y = p.x * 3; }
+  // 나무 문 두 개
+  const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.85 }), iron = new THREE.MeshStandardNodeMaterial({ color: 0x2b2724, roughness: 0.5, metalness: 0.8 }); wood.colorNode = vec3(0.25, 0.14, 0.07).mul(texture(sand, positionLocal.xy.mul(vec3(1.3, 0.12, 0).xy)).r.mul(2.2).add(0.25));
+  for (const a of [0, Math.PI]) { const g = new THREE.Group(), box = (w, h, d, x, y, z, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; g.add(e); }; for (let i = 0; i < 10; i++) box(0.385, 2.6, 0.12, (i - 4.5) * 0.4, 1.3, 0, wood); for (const y of [0.5, 2.1]) box(4.0, 0.13, 0.04, 0, y, 0.08, iron); for (const x of [-2.12, 2.12]) box(0.26, 2.82, 0.3, x, 1.41, 0, wood); box(4.5, 0.26, 0.3, 0, 2.74, 0, wood); g.position.set(Math.sin(a) * (R - 0.16), 0, Math.cos(a) * (R - 0.16)); g.rotation.y = a + Math.PI; scene.add(g); }
+  // 담에 걸린 천과 꼭대기 깃발(한 번에 그린다)
+  const cv = [], cu = [], cc = [], ci = [], cloth = (o, rx, dx, w, h, tail, c, f) => { const NX = 6, NY = 10, b = cv.length / 3; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const s = i / NX, t = j / NY, x = (s - (f ? 0 : 0.5)) * w, y = -t * h + (!f && j === NY ? tail * Math.abs(s - 0.5) * -2 : 0) + (f ? (t - 0.5) * s * h * 0.9 : 0); cv.push(o.x + rx.x * x, o.y + y, o.z + rx.z * x); cu.push(s, t, f ? s : t * 0.35); cc.push(...c); if (i < NX && j < NY) { const q = b + j * (NX + 1) + i; ci.push(q, q + 1, q + NX + 1, q + 1, q + NX + 2, q + NX + 1); } } };
+  const red = [0.42, 0.035, 0.02], blue = [0.03, 0.17, 0.24]; for (let i = 0; i < 14; i++) { const a = (i + 0.5) / 14 * Math.PI * 2, n = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), rx = new THREE.Vector3(n.z, 0, -n.x), c = i % 2 ? red : blue; cloth(n.clone().multiplyScalar(R - 0.24).setY(2.95), rx, 0, 1.15, 1.9, 0.4, c, false); const pole = add(new THREE.CylinderGeometry(0.035, 0.05, 3, 8), wood); pole.position.copy(n).multiplyScalar(R + 3.5).setY(6.8); cloth(n.clone().multiplyScalar(R + 3.5).setY(8.2), rx, 0, 1.7, 0.95, 0, c, true); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cv, 3)); cg.setAttribute('cu', new THREE.Float32BufferAttribute(cu, 3)); cg.setAttribute('cc', new THREE.Float32BufferAttribute(cc, 3)); cg.setIndex(ci); cg.computeVertexNormals();
+  const cm = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, side: THREE.DoubleSide }), q = attribute('cu', 'vec3'), edge = smoothstep(0.06, 0.09, q.x).mul(smoothstep(0.94, 0.91, q.x)), out = positionLocal.mul(vec3(1, 0, 1)).normalize(); cm.colorNode = mix(vec3(0.62, 0.42, 0.13), attribute('cc', 'vec3'), edge); cm.positionNode = positionLocal.sub(out.mul(sin(time.mul(4).sub(q.x.mul(6)).add(positionLocal.x)).mul(q.z).mul(0.16).add(q.z.mul(0.17)))); add(cg, cm, false).frustumCulled = false;
+  return { time };
+}

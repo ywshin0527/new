@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>그리핀 경기장</title>
+<meta name="claude:search" content="말을 타고 활로 바람의 그리핀과 싸우는 3분 안팎의 3D 액션 게임 시험판. 돌기둥 뒤에 숨고, 재빨리 피하고, 그리핀이 지쳤을 때 노려서 쏜다. 키보드와 마우스, 폰 터치로 한다. three.js와 WebGPU로 만들었다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#2a2018;color:#fff1e0;font:500 16px/1.45 Hahmlet,"Apple SD Gothic Neo","Malgun Gothic",serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--t:max(14px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom));--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right))}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}.ready canvas{opacity:1}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;text-shadow:0 1px 8px #000a}.play #hud{opacity:1}
+.bar{height:12px;border-radius:6px;background:#120c08b0;overflow:hidden;box-shadow:0 0 0 2px #120c0870}.bar i{display:block;height:100%;width:100%;transform-origin:0 0;border-radius:6px}
+#boss{position:absolute;top:var(--t);left:50%;width:min(440px,calc(100vw - 150px));transform:translateX(-50%);text-align:center;font-weight:700}
+#boss .bar{margin-top:4px}#boss i{background:#e2552f}#boss .st{height:5px;margin-top:5px}#boss .st i{background:#ffd36a}
+#me{position:absolute;left:var(--l);bottom:var(--b);width:min(250px,42vw);font-weight:700}#me .bar{margin-top:4px}#hp i{background:#7ec850}#me .st{height:7px;margin-top:7px}#me .st i{background:#7fd2ea}
+#cross{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px}#cross circle{fill:none;stroke:#fff;stroke-width:2.5}#cross .d{stroke:#ffc24a;stroke-width:4;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:32px 32px}#cross path{stroke:#fff;stroke-width:3;opacity:0}#cross.hit path{opacity:1}#cross.head path{stroke:#ff5a36}
+#say{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);top:calc(var(--t) + 62px);padding:6px 20px;border-radius:26px;background:#1a1009c4;word-break:keep-all;text-align:center;font-size:clamp(20px,3.4vw,30px);font-weight:700;opacity:0;transition:opacity .25s}#say.on{opacity:1}#say.warn{color:#ffb08a}#say.good{color:#ffe07a}
+#find{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;display:none}#find path{fill:#ff7a45;stroke:#2a1008;stroke-width:2}
+.num{text-shadow:0 0 5px #000,0 1px 3px #000;position:absolute;left:0;top:0;font-weight:700;font-size:22px;opacity:0}.num.big{font-size:32px;color:#ffd24f}
+#red{position:absolute;inset:0;opacity:0;background:radial-gradient(transparent 45%,#b3200fb0)}
+.top{position:absolute;top:var(--t);right:var(--r);pointer-events:auto;width:44px;height:44px;border-radius:22px;background:#120c08a0;color:inherit;font-size:16px}#mute{top:calc(var(--t) + 52px)}#mute.off{opacity:.45}
+.touch{display:none}.isTouch .touch{display:block}
+#pad{position:absolute;left:0;top:35%;bottom:0;width:45%;pointer-events:auto;touch-action:none}#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:#fff2;border:2px solid #fff6;left:92px;bottom:40px;left:calc(var(--l) + 62px);bottom:calc(var(--b) + 118px)}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1e0cc}
+.act{position:absolute;pointer-events:auto;border-radius:50%;color:#2a0d05;text-shadow:none}#fire{width:92px;height:92px;right:var(--r);bottom:calc(var(--b) + 34px);background:linear-gradient(#ffc35c,#ff7a29);font-size:20px}#dash{width:68px;height:68px;right:calc(var(--r) + 104px);bottom:var(--b);background:#bfe8f4;font-size:16px}.act:active{filter:brightness(1.15)}
+#menu{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:var(--t) var(--r) var(--b) var(--l);background:linear-gradient(#1a1009a0,#1a1009d8)}.ready:not(.play) #menu{display:grid}
+.first #menu{place-items:center start;background:linear-gradient(90deg,#1a1009f0,#1a1009b0 38%,#1a100900 62%);padding-left:max(6vw,var(--l))}.first #menu div{max-width:440px}@media(max-aspect-ratio:9/10){.first #menu{place-items:end center;padding-left:var(--l);background:linear-gradient(#1a100900 38%,#1a1009e8 56%)}}
+#menu div{max-width:560px;text-align:center}.first #menu{word-break:keep-all}h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.08}#menu p{margin:12px 0 0;font-size:17px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;width:fit-content;text-align:left}dt{font-weight:700;color:#ffcf7a}dd{margin:0}
+#go{margin-top:24px;min-height:56px;padding:0 44px;border-radius:28px;font-size:20px;color:#2a0d05;background:linear-gradient(#ffc35c,#ff7a29)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;pointer-events:none}.ready #load{display:none}#load p{margin:0}
+#lb{width:min(260px,70vw);height:6px;border-radius:3px;background:#fff3;overflow:hidden}#lb i{display:block;height:100%;width:3%;background:#ff8a3c;transition:width .2s}
+.isTouch .key,.mouse .tip{display:none}
+.isTouch #me{bottom:auto;top:calc(var(--t) + 58px);width:min(150px,34vw);font-size:14px}.isTouch #say{top:calc(var(--t) + 122px)}
+@media(max-height:460px){#menu p{margin-top:6px}dl{margin-top:8px;gap:2px 14px}#go{margin-top:10px;min-height:48px}.isTouch #me{top:var(--t)}.isTouch #boss{width:min(360px,40vw)}.isTouch #say{top:calc(var(--t) + 62px);font-size:18px}#stick{bottom:calc(var(--b) + 66px)}}
+@media(max-width:360px){#dash{right:calc(var(--r) + 12px);bottom:calc(var(--b) + 136px)}}
+@media(max-width:480px){#boss{width:calc(100vw - 140px);left:var(--l);transform:none;text-align:left}}
+</style></head><body class="first">
+<canvas aria-label="말을 탄 사냥꾼과 그리핀이 싸우는 경기장"></canvas>
+<div id="hud"><div id="red"></div>
+<svg id="cross" viewBox="0 0 64 64"><circle cx="32" cy="32" r="2"/><circle class="d" cx="32" cy="32" r="24"/><path d="M14 14l9 9M50 14l-9 9M14 50l9-9M50 50l-9-9"/></svg>
+<svg id="find" viewBox="0 0 44 44"><path d="M40 22L12 8l6 14-6 14z"/></svg>
+<div id="boss">바람의 그리핀<div class="bar"><i></i></div><div class="bar st"><i></i></div></div>
+<div id="say" role="status"></div>
+<div id="me">체력<div class="bar" id="hp"><i></i></div><div class="bar st"><i></i></div></div>
+<div id="pad" class="touch"><div id="stick"><i></i></div></div>
+<button id="dash" class="act touch">피하기</button><button id="fire" class="act touch">활</button>
+<button id="pause" class="top" aria-label="잠깐 멈추기">Ⅱ</button><button id="mute" class="top" aria-label="소리 켜고 끄기">♪</button></div>
+<div id="load"><p>말과 그리핀을 빚고 있어요</p><div id="lb"><i></i></div></div>
+<div id="menu"><div><h1>그리핀 경기장</h1><p id="txt">말을 타고 달리며 활을 쏴서 그리핀을 이기세요.</p>
+<dl class="key"><dt>W A S D</dt><dd>말 몰기</dd><dt>마우스</dt><dd>둘러보고 겨누기</dd><dt>왼쪽 버튼</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>스페이스</dt><dd>재빨리 피하기</dd><dt>Esc</dt><dd>잠깐 멈추기</dd></dl>
+<dl class="tip"><dt>왼쪽 손가락</dt><dd>말 몰기</dd><dt>오른쪽 끌기</dt><dd>둘러보고 겨누기</dd><dt>활</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>피하기</dt><dd>재빨리 앞으로 튀어 나가기</dd></dl>
+<button id="go">시작</button></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>

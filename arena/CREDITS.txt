@@ -1,0 +1,5 @@
+field.jpg: Poly Haven, "Lilienstein", CC0 - https://polyhaven.com/a/lilienstein
+sand.jpg, sand_n.jpg: Poly Haven, "Gravelly Sand", CC0 - https://polyhaven.com/a/gravelly_sand
+stone.jpg, stone_n.jpg: Poly Haven, "Stone Wall", CC0 - https://polyhaven.com/a/stone_wall
+vendor/: three.js 0.180.0, MIT (vendor/LICENSE)
+사냥꾼, 말, 그리핀, 경기장과 움직임, 소리는 모두 이 폴더의 코드로 만든 것입니다.
