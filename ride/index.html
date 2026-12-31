@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>말 타고 활쏘기</title>
+<meta name="claude:search" content="후드 쓴 사냥꾼이 갈색 말을 타고 초원을 달리며 과녁에 활을 쏘는 3D 데모. 버튼으로 쏘고, 걸음과 보는 방향을 고른다. three.js와 WebGPU로 만든 게임 장면 디자인 예시.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#232a1c;color:#fff1e4;font:500 16px/1.4 Hahmlet,"Apple SD Gothic Neo","Malgun Gothic",serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}
+.ready canvas{opacity:1}
+header{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 12px #10140caa}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.05}
+header p{margin:8px 0 0;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:0 16px;opacity:0;transition:opacity .8s;pointer-events:none}
+.ready nav{opacity:1}nav>*{pointer-events:auto}
+button{font:inherit;font-weight:700;font-size:18px;min-height:56px;padding:0 34px;border:0;border-radius:28px;color:#2a0d05;background:linear-gradient(#ffc35c,#ff7a29);box-shadow:0 6px 22px #0005;cursor:pointer}
+button:active{transform:translateY(2px)}
+fieldset{display:flex;margin:0;padding:4px;border:0;border-radius:28px;background:#171c12c4}
+label{position:relative;display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:24px;cursor:pointer}
+label:has(:checked){background:#fff1e4;color:#1f2618}
+input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+button:focus-visible,label:has(:focus-visible){outline:3px solid #fff;outline-offset:3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .5s;pointer-events:none}
+#load p{margin:0}.ready #load{opacity:0}
+#bar{width:min(260px,70vw);height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:#ff8a3c;transition:width .2s}
+@media(max-width:480px){button{padding:0 22px}label{padding:0 13px}nav{gap:8px;padding:0 10px}}
+@media(max-height:460px){header p{display:none}}
+</style></head><body>
+<canvas aria-label="말을 타고 달리며 과녁에 활을 쏘는 사냥꾼"></canvas>
+<header><h1>말 타고 활쏘기</h1><p>끌어서 돌려 보고, 가까이 당겨 보세요</p></header>
+<div id="load"><p>말과 사냥꾼을 빚고 있어요</p><div id="bar"><i></i></div></div>
+<nav><button id="shoot">활 쏘기</button><fieldset aria-label="걸음"><label><input type="radio" name="gait" id="gait0" value="0">서기</label><label><input type="radio" name="gait" id="gait1" value="1">걷기</label><label><input type="radio" name="gait" id="gait2" value="2" checked>달리기</label></fieldset><fieldset aria-label="보는 방향"><label><input type="radio" name="view" id="view0" value="side" checked>앞에서</label><label><input type="radio" name="view" id="view1" value="back">뒤에서</label></fieldset></nav>
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
