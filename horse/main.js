@@ -44,8 +44,8 @@ async function start() {
   const ctl = new OrbitControls(camera, renderer.domElement); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 1.6; ctl.maxDistance = 14; ctl.maxPolarAngle = 1.55;
   const post = new THREE.PostProcessing(renderer), sc = pass(scene, camera), col = sc.getTextureNode(); post.outputNode = col.add(bloom(col, 0.1, 0.6, 1.0));
   let touched = false; ctl.addEventListener('start', () => { touched = true; });
-  const RAD = 17; let yaw = 0.42; const cen = V(-Math.cos(yaw) * RAD, 0, Math.sin(yaw) * RAD), pos = V();   // 큰 원을 그리며 달린다
-  const place = () => { pos.set(cen.x + Math.cos(yaw) * RAD, 0, cen.z - Math.sin(yaw) * RAD); horse.position.copy(pos); horse.rotation.y = yaw; };
+  const RAD = 17; let yaw = 0.42; const cen = V(Math.cos(yaw) * RAD, 0, -Math.sin(yaw) * RAD), pos = V();   // 큰 원을 그리며 달린다
+  const place = () => { pos.set(cen.x - Math.cos(yaw) * RAD, 0, cen.z + Math.sin(yaw) * RAD); horse.position.copy(pos); horse.rotation.y = yaw; };
   const VIEW = 0.98, CY = 1.12, seat0 = a => { const d = 7.4 / Math.min(1, camera.aspect / 1.35); camera.position.copy(pos).add(V(Math.sin(yaw + a) * d, 1.5, Math.cos(yaw + a) * d)); ctl.target.copy(pos).add(V(Math.sin(yaw) * 0.22, CY, Math.cos(yaw) * 0.22)); ctl.update(); };
   function size(j) { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (j && !touched) seat0(VIEW); }
   place(); addEventListener('resize', () => size(true)); size(true);
