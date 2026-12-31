@@ -1,0 +1,4 @@
+field.jpg: Poly Haven, "Lilienstein", CC0 - https://polyhaven.com/a/lilienstein
+ground.jpg: Poly Haven, "Forrest Ground 01", CC0 - https://polyhaven.com/a/forrest_ground_01
+vendor/: three.js 0.180.0, MIT (vendor/LICENSE)
+말(몸, 털, 갈기, 안장, 움직임)과 풀은 모두 이 폴더의 코드로 만든 것입니다.
