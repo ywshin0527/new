@@ -1,0 +1,4 @@
+forest.jpg: Poly Haven, "Forest Slope", CC0 - https://polyhaven.com/a/forest_slope
+ground.jpg, ground_n.jpg: Poly Haven, "Brown Mud Leaves 01", CC0 - https://polyhaven.com/a/brown_mud_leaves_01
+vendor/: three.js 0.180.0, MIT (vendor/LICENSE)
+사냥꾼(몸, 옷, 활, 망토, 움직임)은 모두 이 폴더의 코드로 만든 것입니다.
