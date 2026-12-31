@@ -1,0 +1,4 @@
+cliff.jpg: Poly Haven, "Gamrig", CC0 - https://polyhaven.com/a/gamrig
+rock.jpg, rock_n.jpg: Poly Haven, "Rock Face 03", CC0 - https://polyhaven.com/a/rock_face_03
+vendor/: three.js 0.180.0, MIT (vendor/LICENSE)
+그리핀(몸, 깃털, 날개, 움직임)과 바람은 모두 이 폴더의 코드로 만든 것입니다.
