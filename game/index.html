@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>용의 알</title>
+<meta name="claude:search" content="말을 타고 시든 숲을 달리는 3D 모험 게임. 하던 곳부터 이어서 할 수 있다. 꽃을 피우는 나무뿔 사슴을 따라가고, 활로 가시덩굴을 열고, 경기장에서 사슴과 싸워 친구로 삼는다. 키보드와 마우스, 폰 터치로 한다. three.js와 WebGPU로 만들었다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#2a2018;color:#fff1e0;font:500 16px/1.45 Hahmlet,"Apple SD Gothic Neo","Malgun Gothic",serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--t:max(14px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom));--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right))}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .8s}.ready canvas{opacity:1}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;text-shadow:0 1px 8px #000a}.play #hud{opacity:1}
+.bar{height:12px;border-radius:6px;background:#120c08b0;overflow:hidden;box-shadow:0 0 0 2px #120c0870}.bar i{display:block;height:100%;width:100%;transform-origin:0 0;border-radius:6px}
+#boss{position:absolute;top:var(--t);left:50%;width:min(440px,calc(100vw - 150px));transform:translateX(-50%);text-align:center;font-weight:700}
+#boss .bar{margin-top:4px}#boss i{background:#e2552f}#boss .st{height:5px;margin-top:5px}#boss .st i{background:#ffd36a}
+#me{position:absolute;left:var(--l);bottom:var(--b);width:min(250px,42vw);font-weight:700}#me .bar{margin-top:4px}#hp i{background:#7ec850}#me .st{height:7px;margin-top:7px}#me .st i{background:#7fd2ea}
+#cross{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px}#cross circle{fill:none;stroke:#fff;stroke-width:2.5}#cross .d{stroke:#ffc24a;stroke-width:4;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:32px 32px}#cross path{stroke:#fff;stroke-width:3;opacity:0}#cross.hit path{opacity:1}#cross.head path{stroke:#ff5a36}
+#say{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);top:calc(var(--t) + 62px);padding:6px 20px;border-radius:26px;background:#1a1009c4;word-break:keep-all;text-align:center;font-size:clamp(20px,3.4vw,30px);font-weight:700;opacity:0;transition:opacity .25s}#say.on{opacity:1}#say.warn{color:#ffb08a}#say.good{color:#ffe07a}
+#find{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;display:none}#find path{fill:#ff7a45;stroke:#2a1008;stroke-width:2}
+.num{text-shadow:0 0 5px #000,0 1px 3px #000;position:absolute;left:0;top:0;font-weight:700;font-size:22px;opacity:0}.num.big{font-size:32px;color:#ffd24f}
+#red{position:absolute;inset:0;opacity:0;background:radial-gradient(transparent 45%,#b3200fb0)}
+.top{position:absolute;top:var(--t);right:var(--r);pointer-events:auto;width:44px;height:44px;border-radius:22px;background:#120c08a0;color:inherit;font-size:16px}#mute{top:calc(var(--t) + 52px)}#mute.off{opacity:.45}
+.touch{display:none}.isTouch .touch{display:block}
+#pad{position:absolute;left:0;top:35%;bottom:0;width:45%;pointer-events:auto;touch-action:none}#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:#fff2;border:2px solid #fff6;left:92px;bottom:40px;left:calc(var(--l) + 62px);bottom:calc(var(--b) + 118px)}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1e0cc}
+.act{position:absolute;pointer-events:auto;border-radius:50%;color:#2a0d05;text-shadow:none}#fire{width:92px;height:92px;right:var(--r);bottom:calc(var(--b) + 34px);background:linear-gradient(#ffc35c,#ff7a29);font-size:20px}#dash{width:68px;height:68px;right:calc(var(--r) + 104px);bottom:var(--b);background:#bfe8f4;font-size:16px}.act:active{filter:brightness(1.15)}
+#fade{position:fixed;inset:0;background:#0d0a07;opacity:0;pointer-events:none}
+#boss,#me>.hpw{display:none}.arena #boss{display:block}.arena #me>.hpw{display:block}.arena #task,.arena #use,.foot #me,.foot #dash{display:none!important}
+#task{position:absolute;left:var(--l);top:var(--t);max-width:min(340px,calc(100vw - 100px));padding:8px 16px;border-radius:20px;background:#1a1009c4;border-left:4px solid #ffc24a;font-weight:700;font-size:18px;word-break:keep-all}#task.new{animation:pop .5s}@keyframes pop{from{transform:scale(1.12);background:#7a4a10}}@media(prefers-reduced-motion:reduce){#task.new{animation:none}}
+#mark{position:absolute;left:0;top:0;width:0;height:0}#mark svg{position:absolute;left:-12px;top:-26px;width:24px;height:24px}#mark span{position:absolute;left:-30px;top:-48px;width:60px;text-align:center;font-weight:700;font-size:15px;text-shadow:0 0 5px #000,0 1px 3px #000}#mark path{fill:#ffc24a;stroke:#2a1008;stroke-width:2}
+#hint{position:absolute;right:var(--r);bottom:var(--b);display:grid;gap:6px;justify-items:end;font-weight:700}#hint div{padding:4px 12px;border-radius:14px;background:#1a1009a8}#hint b{color:#ffcf7a;margin-right:8px}.isTouch #hint,.arena #hint .f{display:none}#hint .d,#hint .o{display:none}.own #hint .o{display:block}.deer #hint .d{display:block}#hint .r{display:block}.foot #hint .r{display:none}
+#use{min-width:84px;height:52px;padding:0 16px;border-radius:26px!important;right:var(--r);bottom:calc(var(--b) + 142px);background:#ffe3a8;font-size:16px;white-space:nowrap}#skill{width:68px;height:68px;right:calc(var(--r) + 104px);bottom:calc(var(--b) + 78px);background:#b9e58a;font-size:16px}#swap{height:44px;padding:0 14px;border-radius:22px!important;right:calc(var(--r) + 56px);top:var(--t);background:#ffe3a8;font-size:15px}.isTouch #skill,.isTouch #swap{display:none}.isTouch.deer:not(.arena) #skill{display:block}.isTouch.own:not(.arena) #swap{display:block}
+body.name #menu{place-items:end center;background:linear-gradient(#1a100900 45%,#1a1009e8 72%)}label{display:flex;align-items:center;gap:12px;margin:14px auto 0;width:min(320px,100%);font-weight:700}label[hidden],dl[hidden],#alt[hidden]{display:none}label span{flex:0 0 auto;min-width:92px;text-align:left}input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:2px solid #ffc24a88;background:#120c08c0;color:#fff1e0;font:inherit;font-size:18px;user-select:text;-webkit-user-select:text}input::placeholder{color:#fff1e088}input:focus{outline:3px solid #ffc24a;outline-offset:1px}
+#alt{display:block;margin:14px auto 0;min-height:44px;padding:0 24px;border-radius:22px;background:#fff1e022;color:#fff1e0}
+#menu{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:var(--t) var(--r) var(--b) var(--l);background:linear-gradient(#1a1009a0,#1a1009d8)}.ready:not(.play) #menu{display:grid}
+.first #menu{place-items:center start;background:linear-gradient(90deg,#1a1009f0,#1a1009b0 38%,#1a100900 62%);padding-left:max(6vw,var(--l))}.first #menu .in{max-width:440px}@media(max-aspect-ratio:9/10){.first #menu{place-items:end center;padding-left:var(--l);background:linear-gradient(#1a100900 38%,#1a1009e8 56%)}}
+#menu .in{max-width:560px;text-align:center}.first #menu{word-break:keep-all}h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.08}#menu p{margin:12px 0 0;font-size:17px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;width:fit-content;text-align:left}dt{font-weight:700;color:#ffcf7a}dd{margin:0}
+#menu .in{width:100%;min-width:0}#menu{grid-template-columns:minmax(0,1fr)}.isTouch #swap{top:calc(var(--t) + 70px);right:auto;left:var(--l)}.isTouch:not(.arena) #me{top:calc(var(--t) + 52px)!important}#go{margin-top:24px;min-height:56px;padding:0 44px;border-radius:28px;font-size:20px;color:#2a0d05;background:linear-gradient(#ffc35c,#ff7a29)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;pointer-events:none}.ready #load{display:none}#load p{margin:0}
+#lb{width:min(260px,70vw);height:6px;border-radius:3px;background:#fff3;overflow:hidden}#lb i{display:block;height:100%;width:3%;background:#ff8a3c;transition:width .2s}
+.isTouch .key,.mouse .tip{display:none}
+.isTouch #me{bottom:auto;top:calc(var(--t) + 58px);width:min(150px,34vw);font-size:14px}.isTouch #say{top:calc(var(--t) + 122px)}
+@media(max-height:460px){#menu p{margin-top:6px}dl{margin-top:8px;gap:2px 14px}#go{margin-top:10px;min-height:48px}.isTouch #me{top:var(--t)}.isTouch #boss{width:min(360px,40vw)}.isTouch #say{top:calc(var(--t) + 62px);font-size:18px}#stick{bottom:calc(var(--b) + 66px)}}
+@media(max-width:360px){#dash{right:calc(var(--r) + 12px);bottom:calc(var(--b) + 136px)}}
+@media(max-width:480px){#boss{width:calc(100vw - 140px);left:var(--l);transform:none;text-align:left}}
+@media(max-width:480px){.isTouch.own #say{top:calc(var(--t) + 130px)}}
+@media(max-width:360px){#task{font-size:15px;padding:7px 12px}#use{bottom:calc(var(--b) + 212px)}}
+.cut #hint,.cut #cross,.cut #task,.cut #me,.cut #mark,.cut #find,.cut .touch{opacity:0!important}
+</style></head><body class="first">
+<canvas aria-label="말을 타고 달리는 숲"></canvas>
+<div id="hud"><div id="red"></div>
+<svg id="cross" viewBox="0 0 64 64"><circle cx="32" cy="32" r="2"/><circle class="d" cx="32" cy="32" r="24"/><path d="M14 14l9 9M50 14l-9 9M14 50l9-9M50 50l-9-9"/></svg>
+<svg id="find" viewBox="0 0 44 44"><path d="M40 22L12 8l6 14-6 14z"/></svg>
+<div id="boss">나무뿔 사슴<div class="bar"><i></i></div><div class="bar st"><i></i></div></div>
+<div id="task"></div><div id="mark"><span></span><svg viewBox="0 0 24 24"><path d="M12 22L3 9l9-7 9 7z"/></svg></div>
+<div id="say" role="status"></div>
+<div id="hint"><div class="f"><b>E</b><span id="kuse"></span></div><div class="d f"><b>F</b>가시뿌리</div><div class="o f"><b>Q</b>펫 바꾸기</div><div class="r"><b>스페이스</b>빨리 달리기</div></div>
+<div id="me"><div class="hpw">체력<div class="bar" id="hp"><i></i></div></div><div class="bar st"><i></i></div></div>
+<div id="pad" class="touch"><div id="stick"><i></i></div></div>
+<button id="dash" class="act touch">빨리</button><button id="use" class="act touch"></button><button id="skill" class="act touch">뿌리</button><button id="swap" class="act touch">펫 바꾸기</button><button id="fire" class="act touch">활</button>
+<button id="pause" class="top" aria-label="잠깐 멈추기">Ⅱ</button><button id="mute" class="top" aria-label="소리 켜고 끄기">♪</button></div>
+<div id="load"><p>숲과 동물을 만들고 있어요</p><div id="lb"><i></i></div></div>
+<div id="fade"></div>
+<div id="menu"><div class="in"><h1>용의 알</h1><p id="txt"></p>
+<label id="n1" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><label id="n2" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+<dl class="key" hidden><dt>W A S D</dt><dd>움직이기</dd><dt>마우스</dt><dd>둘러보고 겨누기</dd><dt>왼쪽 버튼</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>E</dt><dd>타기, 내리기, 부르기</dd><dt>스페이스</dt><dd>빨리 달리기, 피하기</dd><dt>F</dt><dd>펫의 기술</dd><dt>Q</dt><dd>펫 바꾸기</dd></dl>
+<dl class="tip" hidden><dt>왼쪽 손가락</dt><dd>움직이기</dd><dt>오른쪽 끌기</dt><dd>둘러보고 겨누기</dd><dt>활</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>빨리</dt><dd>빨리 달리기, 피하기</dd></dl>
+<button id="go">시작</button><button id="alt" hidden></button></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
