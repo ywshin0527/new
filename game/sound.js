@@ -18,3 +18,4 @@ export const S = {
   hurt: () => { tone(0.4, 0.22, 150, 55, 'square'); noise(0.35, 0.18, 500, 120, 1, 0.002, 'lowpass'); }, crash: () => { noise(0.8, 0.6, 500, 60, 0.7, 0.003, 'lowpass'); tone(0.6, 0.4, 90, 35); }, dash: () => noise(0.25, 0.3, 700, 250, 0.8, 0.04),
   heal: () => [523, 659, 784].forEach((f, i) => tone(0.16, 0.25, f, f, 'triangle', 0.01, i * 0.08)), win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(0.2, 0.45, f, f, 'triangle', 0.01, i * 0.16)), lose: () => [392, 330, 262].forEach((f, i) => tone(0.2, 0.5, f, f * 0.98, 'triangle', 0.02, i * 0.28)),
 };
+Object.assign(S, { note: i => { const f = [392, 494, 587, 784][i]; tone(0.24, 0.7, f, f, 'triangle', 0.005); tone(0.08, 0.9, f * 2, f * 2, 'sine', 0.005); }, pop: () => { tone(0.3, 0.16, 300, 900, 'triangle'); noise(0.25, 0.14, 1200, 400, 0.8); } });
