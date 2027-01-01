@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>용의 알</title>
+<title>드래곤 라이더: 사라진 알</title>
 <meta name="claude:search" content="말을 타고 시든 숲을 달리는 3D 모험 게임. 하던 곳부터 이어서 할 수 있다. 꽃을 피우는 나무뿔 사슴을 따라가고, 활로 가시덩굴을 열고, 경기장에서 사슴과 싸워 친구로 삼는다. 키보드와 마우스, 폰 터치로 한다. three.js와 WebGPU로 만들었다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
@@ -35,7 +35,7 @@ body.name #menu{place-items:end center;background:linear-gradient(#1a100900 45%,
 #alt{display:block;margin:14px auto 0;min-height:44px;padding:0 24px;border-radius:22px;background:#fff1e022;color:#fff1e0}
 #menu{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:var(--t) var(--r) var(--b) var(--l);background:linear-gradient(#1a1009a0,#1a1009d8)}.ready:not(.play) #menu{display:grid}
 .first #menu{place-items:center start;background:linear-gradient(90deg,#1a1009f0,#1a1009b0 38%,#1a100900 62%);padding-left:max(6vw,var(--l))}.first #menu .in{max-width:440px}@media(max-aspect-ratio:9/10){.first #menu{place-items:end center;padding-left:var(--l);background:linear-gradient(#1a100900 38%,#1a1009e8 56%)}}
-#menu .in{max-width:560px;text-align:center}.first #menu{word-break:keep-all}h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.08}#menu p{margin:12px 0 0;font-size:17px}
+#menu .in{max-width:560px;text-align:center}.first #menu{word-break:keep-all}h1{margin:0;white-space:pre-line;font-size:clamp(32px,6vw,52px);line-height:1.08}#menu p{margin:12px 0 0;font-size:17px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;width:fit-content;text-align:left}dt{font-weight:700;color:#ffcf7a}dd{margin:0}
 #menu .in{width:100%;min-width:0}#menu{grid-template-columns:minmax(0,1fr)}.isTouch #swap{top:calc(var(--t) + 70px);right:auto;left:var(--l)}.isTouch:not(.arena) #me{top:calc(var(--t) + 52px)!important}#go{margin-top:24px;min-height:56px;padding:0 44px;border-radius:28px;font-size:20px;color:#2a0d05;background:linear-gradient(#ffc35c,#ff7a29)}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;pointer-events:none}.ready #load{display:none}#load p{margin:0}
@@ -63,7 +63,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;w
 <button id="pause" class="top" aria-label="잠깐 멈추기">Ⅱ</button><button id="mute" class="top" aria-label="소리 켜고 끄기">♪</button></div>
 <div id="load"><p>로딩 중…</p><div id="lb"><i></i></div></div>
 <div id="fade"></div>
-<div id="menu"><div class="in"><h1>용의 알</h1><p id="txt"></p>
+<div id="menu"><div class="in"><h1>드래곤 라이더: 사라진 알</h1><p id="txt"></p>
 <label id="n1" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><label id="n2" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
 <dl class="key" hidden><dt>W A S D</dt><dd>움직이기</dd><dt>마우스</dt><dd>둘러보고 겨누기</dd><dt>왼쪽 버튼</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>E</dt><dd>타기, 내리기, 부르기</dd><dt>스페이스</dt><dd>빨리 달리기, 피하기</dd><dt>F</dt><dd>펫의 기술</dd><dt>Q</dt><dd>펫 바꾸기</dd></dl>
 <dl class="tip" hidden><dt>왼쪽 손가락</dt><dd>움직이기</dd><dt>오른쪽 끌기</dt><dd>둘러보고 겨누기</dd><dt>활</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>빨리</dt><dd>빨리 달리기, 피하기</dd></dl>
