@@ -24,7 +24,7 @@ export async function rhinoRig(scene, res, HM, tick, onStep) { // HM: 말에게 
   const dust = new THREE.Mesh(dg, dm); dust.frustumCulled = false; scene.add(dust); const dv = new Float32Array(DN * 3), dl = new Float32Array(DN).fill(9); let di = 0;
   const puff = (p, v) => { for (let n = 0; n < 3; n++) { const i = di++ % DN; dl[i] = 0; da.array.set([p.x, 0.05, p.z, 0], i * 4); db.array.set([0.1, Math.random() * 9], i * 2); dv.set([v.x + (Math.random() - 0.5) * 0.8, 0.35 + Math.random() * 0.8, v.z + (Math.random() - 0.5) * 0.8], i * 3); } };
 
-  let yaw = 0, dash = 0, turn = 0; const pos = V(), S0 = {}, hurt = uniform(0); const place = () => { deer.position.copy(pos); deer.rotation.y = yaw; }; place();
+  let yaw = 0, dash = 0, turn = 0, size = 1; const pos = V(), S0 = {}, hurt = uniform(0); const place = () => { deer.position.copy(pos); deer.rotation.y = yaw; }; place();
   M.coat.emissiveNode = vec3(0.9, 0.35, 0.2).mul(hurt); // 맞으면 번쩍
   /* ---- 걸음: 발굽이 갈 곳을 정하면 다리 관절은 계산한다 ---- */
   const inv = new THREE.Matrix4(), wp = b => V().setFromMatrixPosition(b.matrixWorld).applyMatrix4(inv), ang = (y, z) => Math.atan2(-z, -y);
@@ -37,7 +37,7 @@ export async function rhinoRig(scene, res, HM, tick, onStep) { // HM: 말에게 
     T += dt; U.t.value = T; hurt.value = Math.max(0, hurt.value - dt * 5); const wt = rear >= 0 ? 0 : want;
     w += clamp((wt > 0 ? 1 : 0) - w, -dt * 3.2, dt * 3.2); g += clamp((wt > 1 ? 1 : 0) - g, -dt * 1.7, dt * 1.6); if (w === 0) g = wt > 1 ? g : 0;
     const E = ss(0, 1, w), Q = ss(0, 1, g), mx = (a, b) => lerp(a, b, Q), per = mx(G.walk.T, G.run.T), duty = mx(G.walk.duty, G.run.duty), len = mx(G.walk.len, G.run.len) * (0.35 + 0.65 * E), lift = mx(G.walk.lift, G.run.lift);
-    if (w > 0) ph = (ph + dt * (1 + 0.4 * dash) / per) % 1; speed = E * len / (duty * per) * 0.1 * (1 + 0.95 * dash); yaw += turn * dt; pos.x += Math.sin(yaw) * speed * dt; pos.z += Math.cos(yaw) * speed * dt; place();
+    if (w > 0) ph = (ph + dt * (1 + 0.4 * dash) / per) % 1; speed = E * len / (duty * per) * 0.1 * size * (1 + 0.95 * dash); yaw += turn * dt; pos.x += Math.sin(yaw) * speed * dt; pos.z += Math.cos(yaw) * speed * dt; place();
     // 앞발 들기
     if (rear >= 0) { rear += dt * rate; if (rear > HIT && !hit) { hit = true; const s = Math.sin(yaw), c = Math.cos(yaw); for (const k of [0.32, 0, -0.32]) puff(V(pos.x + s * 0.9 + c * k, 0, pos.z + c * 0.9 - s * k), V(s + c * k * 3, 0, c - s * k * 3)); onHit?.(); } if (rear > 3.4) rear = -1; } const up = rear < 0 ? 0 : ss(0.25, 0.95, rear) * (1 - ss(1.42, HIT, rear) ** 1.5), dip = rear < 0 ? 0 : ss(0, 0.25, rear) * (1 - ss(0.25, 0.7, rear)) + 2.2 * ss(HIT - 0.1, HIT + 0.06, rear) * (1 - ss(HIT + 0.1, HIT + 0.9, rear)), bow = rear < 0 ? 0 : ss(HIT - 0.15, HIT + 0.05, rear) * (1 - ss(2.5, 3.3, rear));
     U.glow.value = ctl.glow + (rear < 0 ? 0 : ss(0.2, 1.3, rear) * (1 - ss(2.5, 3.4, rear)) * (1 + 0.25 * Math.sin(T * 13)));
@@ -75,6 +75,6 @@ export async function rhinoRig(scene, res, HM, tick, onStep) { // HM: 말에게 
     bit.forEach((b, i) => { const s = i ? -1 : 1; rein(reins[i], wp(b), pm.clone().add(V(0.1 * s, 0, 0)), s, 0.55 + 0.5 * k + 0.12 * Math.sin(TAU * ph * 2) * S0.E); });
   }
   const ride = on => { part.sprout.visible = !on; for (const m of [part.blanket, part.tack, ...stir, ...bit, ...reinM]) m.visible = on; }; ride(false);
-  const wv = (b, x = 0, y = 0, z = 0) => V(x, y, z).applyMatrix4(by[b].matrixWorld), spots = () => [['head', wv('head', 0, -0.2, 1.6), 0.42], ['neck1', wv('neck1', 0, 0.6, 0.5), 0.42], ['root', wv('root', 0, 0, 2.6), 0.55], ['root', wv('root', 0, 0.2, 0), 0.52], ['croup', wv('croup', 0, 0, -1.2), 0.55]];
-  return { horse: deer, by, geo, M, U, J, C: ctl, pos, S: S0, pose, tack, puff, place, ride, spots, hit() { hurt.value = 1; }, busy: () => rear >= 0, stomp(r, f) { if (rear >= 0) return false; rear = 0; rate = r; hit = false; onHit = f; return true; }, calm() { rear = -1; }, set(o) { if ('want' in o) want = o.want; if ('dash' in o) dash = o.dash; if ('turn' in o) turn = o.turn; if ('yaw' in o) yaw = o.yaw; }, stop() { w = g = 0; want = 0; dash = turn = 0; rear = -1; } };
+  const wv = (b, x = 0, y = 0, z = 0) => V(x, y, z).applyMatrix4(by[b].matrixWorld), spots = () => [['head', wv('head', 0, -0.2, 1.6), 0.46 * size], ['neck1', wv('neck1', 0, 0.6, 0.5), 0.6 * size], ['root', wv('root', 0, 0, 2.6), 0.8 * size], ['root', wv('root', 0, 0.2, 0), 0.8 * size], ['croup', wv('croup', 0, 0, -1.2), 0.78 * size]];
+  return { horse: deer, by, geo, M, U, J, C: ctl, pos, S: S0, pose, tack, puff, place, ride, spots, hit() { hurt.value = 1; }, busy: () => rear >= 0, stomp(r, f) { if (rear >= 0) return false; rear = 0; rate = r; hit = false; onHit = f; return true; }, calm() { rear = -1; }, set(o) { if ('size' in o) { size = o.size; deer.scale.setScalar(0.1 * size); } if ('want' in o) want = o.want; if ('dash' in o) dash = o.dash; if ('turn' in o) turn = o.turn; if ('yaw' in o) yaw = o.yaw; }, stop() { w = g = 0; want = 0; dash = turn = 0; rear = -1; } };
 }

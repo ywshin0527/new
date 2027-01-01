@@ -66,7 +66,7 @@ export async function heroRig(seatBone, seatJ, res, phone, tick) {
     by.hips.updateMatrixWorld(true);
     // 두 발은 발걸이에
     if (!foot) for (const [s, k] of [['L', 1], ['R', -1]]) {
-      const tr = V(k * (1.98 + 4.17 * Math.sin(0.24)), 12.6 - 4.12 * Math.cos(0.24), 1.35).sub(SEAT), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.16, 0.2 * k, 0, 'YXZ')), F = tr.sub(V(0, -0.95, 0.95).applyQuaternion(q)); limb(by['th' + s], by['sh' + s], by['ft' + s], F, V(0.62 * k, 0.1, 1), V(0, -1, 0), V(0, 0, 1), q);
+      const tr = V(k * (1.98 + 0.77 * seat.wide + 4.17 * Math.sin(0.24)), 12.6 - 0.3 * seat.wide - 4.12 * Math.cos(0.24), 1.35).sub(SEAT), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.16, 0.2 * k, 0, 'YXZ')), F = tr.sub(V(0, -0.95, 0.95).applyQuaternion(q)); limb(by['th' + s], by['sh' + s], by['ft' + s], F, V(0.62 * k, 0.1, 1), V(0, -1, 0), V(0, 0, 1), q);
     }
     // 손이 갈 곳: 과녁 쪽으로 돌리고, 가슴이 움직인 만큼 옮긴다
     const c0 = wpos(by.chest).sub(V(...J.chest)), wa = A * P.aw, pv = V(0, 14.4, 0), dir = v => v.applyAxisAngle(RT, -B * P.aw).applyAxisAngle(UP, wa), at3 = v => dir(v.sub(pv)).add(pv).add(c0);
@@ -91,6 +91,7 @@ export async function heroRig(seatBone, seatJ, res, phone, tick) {
     R.hand = V(-0.95, -0.25, 0.05).applyQuaternion(wquat(by.haR)).add(wpos(by.haR)).applyMatrix4(hero.matrixWorld);
   }
   // 걸을 때(1인칭)는 눈앞을 가리는 머리와 다리, 망토를 숨긴다
+  const seat = { wide: 0, home: hero.position.clone() };
   const afoot = on => { by.head.scale.setScalar(on ? 0.001 : 1); by.thL.scale.setScalar(on ? 0.001 : 1); by.thR.scale.setScalar(on ? 0.001 : 1); cape.mesh.visible = !on; hero.traverse(o => { if (o.isMesh) o.castShadow = !on; }); hero.rotation.set(0, 0, 0); if (on) hero.position.set(0, 0, 0); else hero.position.copy(SEAT).sub(V(...seatJ)); f = -1; Q = null; };
-  return { afoot, hero, by, geo, M, bow, arrow, cape, R, pose, makeArrow: () => makeArrow(M), busy: () => f >= 0 && f < LOOSE, get f() { return f; }, get A() { return A; }, get side() { return sd; }, get draw() { return f < 0 || f >= LOOSE ? 0 : clamp((f - 1.5) / 0.8, 0, 1); }, reset() { f = -1; Q = null; flip = 0; } };
+  return { afoot, seat, hero, by, geo, M, bow, arrow, cape, R, pose, makeArrow: () => makeArrow(M), busy: () => f >= 0 && f < LOOSE, get f() { return f; }, get A() { return A; }, get side() { return sd; }, get draw() { return f < 0 || f >= LOOSE ? 0 : clamp((f - 1.5) / 0.8, 0, 1); }, reset() { f = -1; Q = null; flip = 0; } };
 }

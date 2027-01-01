@@ -3,7 +3,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => Math.atan2(M
 export const HP = 880, STAG = 200;
 
 export function makeBoss(D, world) {
-  const b = { hp: HP, stag: 0, state: 'sleep', t: 0, weak: 1, mad: false, long: 3, n: 0 }, C = D.C;
+  const b = { hp: HP, stag: 0, state: 'sleep', t: 0, weak: 1, mad: false, long: 3, n: 0, max: HP, name: '나무뿔 사슴' }, C = D.C;
   let last = '', count = 0, side = 1, lock = 0, far = 0, gone = 0, done = false;
   const P = () => world.player.pos, dist = () => Math.hypot(P().x - D.pos.x, P().z - D.pos.z), yaw = () => D.S.yaw ?? Math.PI, face = (k = 0) => Math.atan2(P().x + world.player.vel.x * k - D.pos.x, P().z + world.player.vel.z * k - D.pos.z);
   const go = (s, o = {}) => { b.state = s; b.t = 0; b.weak = 1; done = false; world.line(0); Object.assign(b, o); };
@@ -13,6 +13,7 @@ export function makeBoss(D, world) {
   b.start = () => { Object.assign(b, { hp: HP, stag: 0, mad: false }); last = ''; count = 0; D.stop(); D.pos.set(0, 0, 11); D.set({ yaw: Math.PI, dash: 0, turn: 0 }); D.place(); Object.assign(C, { low: 0, nod: 0, stun: 0, glow: 0 }); go('intro'); };
   const fall = (long, txt) => { go('stun', { weak: 1.6, long }); D.calm(); hold(); world.fx('crash'); world.say(txt, 'good'); };
   b.damage = (d, head) => { if (['sleep', 'dead', 'intro'].includes(b.state)) return 0; d = Math.round(d * b.weak); b.hp = Math.max(0, b.hp - d); if (b.hp === 0) { go('dead'); D.calm(); hold(); world.fx('dead'); return d; } if (!b.mad && b.hp < HP * 0.4) { b.mad = true; world.fx('cry'); world.say('사슴이 화났어요! 나뭇잎 칼날을 조심해요', 'warn'); } if (b.state !== 'stun') { b.stag += d * (head ? 1.5 : 1); if (b.stag > STAG) { b.stag = 0; fall(3.6, '사슴이 비틀거려요! 지금 쏴요!'); } } return d; };
+  Object.defineProperty(b, 'bar', { get: () => b.state === 'stun' ? 1 - b.t / b.long : b.stag / STAG });
   b.step = dt => {
     b.t += dt; const t = b.t, at = x => t >= x && t - dt < x, fade = (k, v, s = 5) => { C[k] += (v - C[k]) * Math.min(1, dt * s); };
     fade('stun', b.state === 'stun' || (b.state === 'dead' && t < 1.6) ? 1 : 0); fade('low', b.state === 'charge' && t < 1 ? 0.35 : b.state === 'tired' ? 0.25 : b.state === 'dead' && t > 1.6 ? 0.55 : 0); fade('nod', b.state === 'charge' || b.state === 'run' ? 0.9 : b.state === 'tired' ? 0.55 : b.state === 'dead' && t > 1.6 ? 1.15 : 0, 6); fade('glow', b.state === 'charge' ? 0.8 : b.state === 'seeds' || b.state === 'leaves' ? 0.9 : 0, 6);
