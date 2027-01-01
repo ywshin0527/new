@@ -1,4 +1,4 @@
-// 용의 알. 이름 짓기, 들판, 사슴 따라가기, 가시덩굴, 경기장, 꽃밭 살리기.
+// 드래곤 라이더: 사라진 알. 이름 짓기, 들판, 사슴 따라가기, 가시덩굴, 경기장, 꽃밭 살리기.
 import * as THREE from 'three/webgpu';
 import { pass, uniform, uv, vec3, smoothstep, positionLocal } from 'three/tsl';
 import { bloom } from './vendor/BloomNode.js';
@@ -237,8 +237,8 @@ async function start() {
   function play() { camera.clearViewOffset(); mode = 'play'; st.on = true; root.remove('first'); root.add('play'); document.activeElement?.blur?.(); wake(); lock(); }
   const nameOf = (i, d) => { const v = $(`#n${i} input`).value.replace(/\s+/g, ' ').trim().slice(0, 8); return v || d; };
   const begin = () => { Object.assign(save, { hero: nameOf(1, '하늘'), horse: nameOf(2, '번개'), deer: '새싹', q: 'mount', beds: [0, 0, 0], t: 0 }); toField(); play(); };
-  const title = fresh => { const o = store.get(), names = [['주인공 이름', '하늘'], ['내 말 이름', '번개']]; if (!o || fresh === true) { menu('title', '용의 알', '이름을 짓고 모험을 떠나요.', '모험 시작', begin, { names, alt: o ? '뒤로' : '', altFn: title }); return; }
-    const cont = () => { Object.assign(save, { hero: String(o.hero).slice(0, 8), horse: String(o.horse).slice(0, 8), deer: String(o.deer).slice(0, 8), q: o.q, beds: o.beds.slice(0, 3), t: +o.t || 0 }); toField(); play(); }; menu('title', '용의 알', `${josa(save.hero = String(o.hero).slice(0, 8), '이', '가')} 기다리고 있어요.`, '이어하기', cont, { alt: '처음부터 새로 하기', altFn: () => title(true) }); };
+  const title = fresh => { const o = store.get(), names = [['주인공 이름', '하늘'], ['내 말 이름', '번개']]; if (!o || fresh === true) { menu('title', '드래곤 라이더:\n사라진 알', '이름을 짓고 모험을 떠나요.', '모험 시작', begin, { names, alt: o ? '뒤로' : '', altFn: title }); return; }
+    const cont = () => { Object.assign(save, { hero: String(o.hero).slice(0, 8), horse: String(o.horse).slice(0, 8), deer: String(o.deer).slice(0, 8), q: o.q, beds: o.beds.slice(0, 3), t: +o.t || 0 }); toField(); play(); }; menu('title', '드래곤 라이더:\n사라진 알', `${josa(save.hero = String(o.hero).slice(0, 8), '이', '가')} 기다리고 있어요.`, '이어하기', cont, { alt: '처음부터 새로 하기', altFn: () => title(true) }); };
   const pause = () => { if (mode === 'play' && st.on && !st.over) menu('pause', '잠깐 멈춤', task() || '사슴과 싸우는 중이에요.', '계속하기', play, { help: true }); };
   const lost = () => menu('lose', '아깝다!', `사슴의 체력이 ${Math.ceil(boss.hp / HP * 100)}% 남았어요. 사슴이 달려올 때 기둥 뒤에 서 보세요. 기둥에 부딪히면 비틀거려요.`, '다시 도전', () => { arena(); play(); });
   const askDeer = () => menu('name', '새 친구가 생겼어요!', '나무뿔 사슴이 함께 가고 싶어 해요. 이름을 지어 주세요.', '함께 가기', () => { save.deer = nameOf(1, '새싹'); save.q = 'beds'; save.beds = [0, 0, 0]; store.put(); play(); go(toField); }, { names: [['사슴 이름', '새싹']] });
