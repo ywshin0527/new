@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>드래곤 라이더: 사라진 알</title>
-<meta name="claude:search" content="말을 타고 활을 쏘며 환상의 동물과 겨루는 3D 배틀 게임. 싸우다가 달리면서 펫을 갈아탄다. 나무뿔 사슴과 바위 코뿔소를 차례로 이기면 친구가 된다. 도둑맞은 용의 알 이야기를 애니메이션으로 본다. 이어하기가 되고, 키보드와 마우스, 폰 터치로 한다. three.js와 WebGPU로 만들었다.">
+<meta name="claude:search" content="말을 타고 활을 쏘며 환상의 동물과 겨루는 3D 배틀 게임. 싸우다가 달리면서 펫을 갈아탄다. 나무뿔 사슴, 바위 코뿔소, 얼음 유니콘, 폭풍 그리핀, 붉은 드래곤을 차례로 이기면 친구가 되고, 마지막에는 드래곤을 탄다. 도둑맞은 용의 알 이야기를 애니메이션으로 본다. 이어하기가 되고, 키보드와 마우스, 폰 터치로 한다. three.js와 WebGPU로 만들었다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
 <style>
@@ -28,7 +28,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #fade{position:fixed;inset:0;background:#0d0a07;opacity:0;pointer-events:none}
 #boss,#me>.hpw{display:none}.arena #boss{display:block}.arena #me>.hpw{display:block}
 #hint{position:absolute;right:var(--r);bottom:var(--b);display:grid;gap:6px;justify-items:end;font-weight:700}#hint div{padding:4px 12px;border-radius:14px;background:#1a1009a8}#hint b{color:#ffcf7a;margin-right:8px}.isTouch #hint,#hint .d,#hint .o{display:none}.tag #hint .o,.skl #hint .d{display:block}
-#skill{width:68px;height:68px;right:calc(var(--r) + 104px);bottom:calc(var(--b) + 78px);background:#b9e58a;font-size:15px;word-break:keep-all}#swap{min-width:84px;max-width:200px;height:52px;padding:0 16px;border-radius:26px!important;right:var(--r);bottom:calc(var(--b) + 154px);background:#ffe3a8;font-size:16px;white-space:nowrap}.isTouch #skill,.isTouch #swap{display:none}.isTouch.skl #skill,.isTouch.tag #swap{display:block}
+#skill{width:68px;height:68px;right:calc(var(--r) + 104px);bottom:calc(var(--b) + 78px);background:#b9e58a;font-size:15px;word-break:keep-all}.isTouch #skill{display:none}.isTouch.skl #skill{display:block}
+#pets{position:absolute;display:flex;flex-wrap:wrap;gap:6px;left:var(--l);bottom:calc(var(--b) + 62px);max-width:min(420px,34vw);pointer-events:auto}#pets button{min-height:32px;padding:0 12px;border-radius:16px;background:#1a1009a8;color:#fff1e0;font-size:15px;white-space:nowrap}#pets button b{color:#ffcf7a;margin-right:6px}#pets .on{background:#ffc35c;color:#2a0d05;text-shadow:none}#pets .on b{color:#7a3205}
+.isTouch #pets{left:auto;right:var(--r);bottom:calc(var(--b) + 156px);max-width:none;flex-direction:column;align-items:flex-end}.isTouch #pets button{min-height:40px;min-width:64px;border-radius:20px}
+#foes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}#foes button{min-height:52px;padding:0 24px;border-radius:26px;font-size:18px;color:#2a0d05;background:linear-gradient(#ffc35c,#ff7a29)}#foes[hidden],#go[hidden]{display:none}
 body.name #menu{place-items:end center;background:linear-gradient(#1a100900 45%,#1a1009e8 72%)}label{display:flex;align-items:center;gap:12px;margin:14px auto 0;width:min(320px,100%);font-weight:700}label[hidden],dl[hidden],#alt[hidden]{display:none}label span{flex:0 0 auto;min-width:92px;text-align:left}input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:2px solid #ffc24a88;background:#120c08c0;color:#fff1e0;font:inherit;font-size:18px;user-select:text;-webkit-user-select:text}input::placeholder{color:#fff1e088}input:focus{outline:3px solid #ffc24a;outline-offset:1px}
 #alt{display:block;margin:14px auto 0;min-height:44px;padding:0 24px;border-radius:22px;background:#fff1e022;color:#fff1e0}
 #menu{position:fixed;inset:0;display:none;place-items:center;overflow:auto;padding:var(--t) var(--r) var(--b) var(--l);background:linear-gradient(#1a1009a0,#1a1009d8)}.ready:not(.play) #menu{display:grid}
@@ -43,8 +46,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;w
 @media(max-height:460px){#menu p{margin-top:6px}dl{margin-top:8px;gap:2px 14px}#go{margin-top:10px;min-height:48px}.isTouch #me{top:var(--t)}.isTouch #boss{width:min(360px,40vw)}.isTouch #say{top:calc(var(--t) + 62px);font-size:18px}#stick{bottom:calc(var(--b) + 66px)}}
 @media(max-width:360px){#dash{right:calc(var(--r) + 12px);bottom:calc(var(--b) + 136px)}}
 @media(max-width:480px){#boss{width:calc(100vw - 140px);left:var(--l);transform:none;text-align:left}}
-@media(max-width:360px){#skill{width:60px;height:60px;right:calc(var(--r) + 96px)}#swap{bottom:calc(var(--b) + 212px)}}
-.cut #hint,.cut #cross,.cut #me,.cut #find,.cut .touch{opacity:0!important}
+@media(max-width:360px){#skill{width:60px;height:60px;right:calc(var(--r) + 96px)}.isTouch #pets{bottom:calc(var(--b) + 212px);flex-flow:row wrap;justify-content:flex-end;max-width:150px}}
+@media(max-height:460px){.isTouch #pets{flex-direction:row;flex-wrap:wrap;justify-content:center;left:calc(var(--l) + 128px);right:calc(var(--r) + 184px);bottom:var(--b)}}
+.cut #hint,.cut #cross,.cut #me,.cut #find,.cut .touch,.cut #pets{opacity:0!important}
 #cine{position:fixed;inset:0;display:none;pointer-events:none}.cine #cine{display:block}.cine.ready #menu{display:none}#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:11%;background:#000;top:0}#cine:after{top:auto;bottom:0}
 #cap{position:absolute;left:0;right:0;bottom:calc(11% + 20px);margin:0 auto;width:max-content;max-width:calc(100vw - 40px);padding:8px 22px;border-radius:26px;background:#0d0a07b8;font-size:clamp(20px,3vw,30px);font-weight:700;text-align:center;word-break:keep-all}
 #skip{position:absolute;right:var(--r);top:calc(11% + 12px);min-height:44px;padding:0 20px;border-radius:22px;background:#120c08b8;color:#fff1e0;pointer-events:auto}
@@ -58,16 +62,16 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:20px auto 0;w
 <div id="hint"><div class="o"><b>Q</b><span id="kq"></span></div><div class="d"><b>F</b><span id="kf"></span></div><div class="r"><b>스페이스</b>피하기</div></div>
 <div id="me"><div class="hpw"><span id="pn">체력</span><div class="bar" id="hp"><i></i></div></div><div class="bar st"><i></i></div></div>
 <div id="pad" class="touch"><div id="stick"><i></i></div></div>
-<button id="dash" class="act touch">빨리</button><button id="skill" class="act touch">뿌리</button><button id="swap" class="act touch"></button><button id="fire" class="act touch">활</button>
+<button id="dash" class="act touch">빨리</button><button id="skill" class="act touch">뿌리</button><div id="pets"></div><button id="fire" class="act touch">활</button>
 <button id="pause" class="top" aria-label="잠깐 멈추기">Ⅱ</button><button id="mute" class="top" aria-label="소리 켜고 끄기">♪</button></div>
 <div id="load"><p>로딩 중…</p><div id="lb"><i></i></div></div>
 <div id="fade"></div>
 <div id="cine"><p id="cap" style="margin-block:0"></p><button id="skip">건너뛰기</button></div>
 <div id="menu"><div class="in"><h1>드래곤 라이더: 사라진 알</h1><p id="txt"></p>
 <label id="n1" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><label id="n2" hidden><span></span><input maxlength="8" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
-<dl class="key" hidden><dt>W A S D</dt><dd>움직이기</dd><dt>마우스</dt><dd>둘러보고 겨누기</dd><dt>왼쪽 버튼</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>스페이스</dt><dd>빨리 달리기, 피하기</dd><dt>F</dt><dd>펫의 기술</dd><dt>Q</dt><dd>달리면서 펫 갈아타기</dd></dl>
-<dl class="tip" hidden><dt>왼쪽 손가락</dt><dd>움직이기</dd><dt>오른쪽 끌기</dt><dd>둘러보고 겨누기</dd><dt>활</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>빨리</dt><dd>빨리 달리기, 피하기</dd><dt>뿌리, 들이받기</dt><dd>펫의 기술</dd></dl>
-<button id="go">시작</button><button id="alt" hidden></button></div></div>
+<dl class="key" hidden><dt>W A S D</dt><dd>움직이기</dd><dt>마우스</dt><dd>둘러보고 겨누기</dd><dt>왼쪽 버튼</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>스페이스</dt><dd>빨리 달리기, 피하기</dd><dt>F</dt><dd>펫의 기술</dd><dt>Q, 숫자</dt><dd>달리면서 펫 갈아타기</dd></dl>
+<dl class="tip" hidden><dt>왼쪽 손가락</dt><dd>움직이기</dd><dt>오른쪽 끌기</dt><dd>둘러보고 겨누기</dd><dt>활</dt><dd>꾹 눌러 당기고, 놓으면 발사</dd><dt>빨리</dt><dd>빨리 달리기, 피하기</dd><dt>초록 단추</dt><dd>펫의 기술</dd><dt>펫 이름</dt><dd>달리면서 펫 갈아타기</dd></dl>
+<div id="foes" hidden></div><button id="go">시작</button><button id="alt" hidden></button></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
 <script type="module" src="./main.js"></script>
 </body></html>

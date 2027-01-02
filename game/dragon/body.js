@@ -308,7 +308,7 @@ function makeHorns() {
   const line = [...neckP.slice(1).reverse(), V(0, 0.2, 1.0), V(0, 0.05, 0), V(0, 0, -1), ...tailP].map(p => new THREE.Vector3(...p));
   const c = new THREE.CatmullRomCurve3(line), N = 58;
   for (let i = 0; i < N; i++) {
-    const t = i / (N - 1) * 0.985 + 0.005, p = c.getPointAt(t); let y = p.y;
+    const t = i / (N - 1) * 0.985 + 0.005, p = c.getPointAt(t); let y = p.y; if (p.z > 0.3 && p.z < 1.95) continue; // 사람이 앉는 자리
     while (field(P, null, 0, y, p.z) < -0.02 && y < 4) y += 0.012;
     const s = 0.12 + 0.3 * Math.exp(-(((t - 0.3) / 0.2) ** 2)) + 0.1 * sm(0.25, 0, t) - 0.03 * sm(0.7, 1, t), q = i % 2 ? 0.72 : 1, l = s * q;
     horn(o, [V(0, y - 0.05, p.z + l * 0.25), V(0, y + l * 0.55, p.z - l * 0.05), V(0, y + l, p.z - l * 0.75)], l * 0.42, weights(P, 0, y, p.z).w, HORN, { seg: 6, rad: 8, flat: [0.3, 1, 1] });

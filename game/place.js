@@ -1,6 +1,6 @@
 // 경기장: 모랫바닥, 돌담과 계단 자리, 기둥, 깃발, 나무 문
 import * as THREE from 'three/webgpu';
-import { texture, positionWorld, vec3, mix, smoothstep, uv, uniform, positionLocal, sin, attribute } from 'three/tsl';
+import { texture, positionWorld, vec3, mix, smoothstep, uv, uniform, positionLocal, sin, attribute, normalWorld } from 'three/tsl';
 export const R = 24, PH = 3.6;
 export const pillars = [0, 1, 2, 3, 4].map(i => { const a = i / 5 * Math.PI * 2 + 0.63, d = i % 2 ? 10.5 : 8.5; return { x: Math.sin(a) * d, z: Math.cos(a) * d, r: 0.95 }; });
 
@@ -8,13 +8,13 @@ export async function makePlace(root, ld) {
   const scene = new THREE.Group(); root.add(scene);
   const [sand, sandN, stone, stoneN] = await Promise.all(['sand', 'sand_n', 'stone', 'stone_n'].map(n => ld.loadAsync(`./${n}.jpg`)));
   for (const t of [sand, sandN, stone, stoneN]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } sand.colorSpace = stone.colorSpace = THREE.SRGBColorSpace;
-  const time = uniform(0), add = (g, m, cast = true) => { const e = new THREE.Mesh(g, m); e.castShadow = cast; e.receiveShadow = true; scene.add(e); return e; };
+  const snow = uniform(0), white = vec3(0.72, 0.79, 0.88), time = uniform(0), add = (g, m, cast = true) => { const e = new THREE.Mesh(g, m); e.castShadow = cast; e.receiveShadow = true; scene.add(e); return e; };
   // 바닥: 큰 얼룩을 섞어 무늬가 반복돼 보이지 않게
   const fg = new THREE.CircleGeometry(R + 0.3, 96).rotateX(-Math.PI / 2); { const p = fg.attributes.position, u = fg.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 3.6, p.getZ(i) / 3.6); }
   const fm = new THREE.MeshStandardNodeMaterial({ roughness: 1, normalMap: sandN }), xz = positionWorld.xz, big = texture(sand, xz.mul(0.021)).r.mul(0.6).add(texture(sand, xz.mul(0.063).add(0.4)).r.mul(0.4)), rim = smoothstep(R - 5, R, xz.length());
-  fm.colorNode = texture(sand, uv()).rgb.mul(mix(0.75, 1.75, big)).mul(vec3(1.12, 1.02, 0.86)).mul(rim.mul(0.35).oneMinus()); add(fg, fm, false);
+  fm.colorNode = texture(sand, uv()).rgb.mul(mix(0.75, 1.75, big)).mul(vec3(1.12, 1.02, 0.86)).mul(rim.mul(0.35).oneMinus()); fm.colorNode = mix(fm.colorNode, white.mul(big.mul(0.35).add(0.8)), snow.mul(smoothstep(0.28, 0.5, big.add(rim.mul(0.3))).mul(0.55).add(0.38))); add(fg, fm, false);
   // 돌: 깎은 옆모습을 돌려 만든다. 무늬 크기는 실제 길이에 맞춘다
-  const sm = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, normalMap: stoneN, side: THREE.DoubleSide }); sm.colorNode = texture(stone, uv()).rgb.mul(mix(vec3(0.42, 0.5, 0.22), vec3(1.02, 0.96, 0.78), smoothstep(0, 1.9, positionWorld.y)));
+  const sm = new THREE.MeshStandardNodeMaterial({ roughness: 0.95, normalMap: stoneN, side: THREE.DoubleSide }); sm.colorNode = texture(stone, uv()).rgb.mul(mix(vec3(0.42, 0.5, 0.22), vec3(1.02, 0.96, 0.78), smoothstep(0, 1.9, positionWorld.y))); sm.colorNode = mix(sm.colorNode, white, snow.mul(smoothstep(0.35, 0.8, normalWorld.y).max(smoothstep(0.5, 0, positionWorld.y).mul(0.6))));
   const ring = (P, n, s, ur) => { const v = [], t = [], ix = []; let L = 0; for (let k = 0; k < P.length - 1; k++) { const [a, b] = [P[k], P[k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i <= n; i++) { const q = i / n * Math.PI * 2; for (const [p, w] of [[a, L], [b, L + l]]) { v.push(Math.sin(q) * p[0], p[1], Math.cos(q) * p[0]); t.push(i / n * ur, w / s); } if (i < n) { const o = v.length / 3 - 2; ix.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } } L += l; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
   const wallG = ring([[R, -0.1], [R, 2.9], [R - 0.16, 2.9], [R - 0.16, 3.2], [R + 1, 3.2], [R + 1, 3.75], [R + 2.1, 3.75], [R + 2.1, 4.3], [R + 3.2, 4.3], [R + 3.2, 5.4], [R + 3.9, 5.4], [R + 3.9, -0.1]], 120, 2.6, 58); add(wallG, sm);
   const pg = ring([[1.12, -0.05], [1.12, 0.32], [0.97, 0.42], [0.9, 3.05], [1.08, 3.15], [1.08, PH], [0, PH]], 40, 2.4, 3); for (const p of pillars) { const e = add(pg, sm); e.position.set(p.x, 0, p.z); e.rotation.y = p.x * 3; p.e = e; }
@@ -28,5 +28,5 @@ export async function makePlace(root, ld) {
   const cm = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, side: THREE.DoubleSide }), q = attribute('cu', 'vec3'), edge = smoothstep(0.06, 0.09, q.x).mul(smoothstep(0.94, 0.91, q.x)), out = positionLocal.mul(vec3(1, 0, 1)).normalize(); cm.colorNode = mix(vec3(0.62, 0.42, 0.13), attribute('cc', 'vec3'), edge); cm.positionNode = positionLocal.sub(out.mul(sin(time.mul(4).sub(q.x.mul(6)).add(positionLocal.x)).mul(q.z).mul(0.16).add(q.z.mul(0.17)))); add(cg, cm, false).frustumCulled = false;
   // 들판에서 보이는 경기장 겉모습: 같은 담, 바깥 문
   const outside = (x, z) => { const g = new THREE.Group(), w = new THREE.Mesh(wallG, sm); w.castShadow = w.receiveShadow = true; g.add(w); const fl = new THREE.Mesh(cg, cm); fl.frustumCulled = false; g.add(fl); const box = (w2, h, d, x2, y, z2, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w2, h, d), m); e.position.set(x2, y, z2); e.castShadow = e.receiveShadow = true; g.add(e); }, zz = -(R + 3.98); for (let i = 0; i < 10; i++) box(0.395, 3.1, 0.14, (i - 4.5) * 0.4, 1.55, zz, wood); for (const y of [0.6, 2.5]) box(4.0, 0.14, 0.05, 0, y, zz - 0.09, iron); for (const s of [-1, 1]) { box(0.8, 4.2, 0.9, s * 2.45, 2.1, zz, sm); box(0.12, 0.5, 0.12, s * 0.25, 1.4, zz - 0.13, iron); } box(5.9, 0.7, 1, 0, 4.1, zz, sm); g.position.set(x, 0, z); return g; };
-  return { time, G: scene, outside };
+  return { time, snow, G: scene, outside };
 }

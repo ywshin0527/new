@@ -12,6 +12,7 @@ export function makeRhinoBoss(D, world) {
   const next = () => { const L = ['charge', 'charge', 'quake', 'rocks'], w = L.map(s => s === last ? 0.25 : s === 'charge' && dist() < 6 ? 0.35 : 1); if (++count % 3 === 0) { last = 'charge'; go('charge', { n: 1 }); return; } let r = Math.random() * w.reduce((a, v) => a + v), i = 0; while ((r -= w[i]) > 0) i++; last = L[i]; go(last, { n: 1 }); };
   b.start = () => { Object.assign(b, { hp: RHP, mad: false }); last = ''; count = 0; told = -9; clock = 0; D.stop(); D.pos.set(0, 0, 11); D.set({ yaw: Math.PI, dash: 0, turn: 0 }); D.place(); Object.assign(C, { low: 0, nod: 0, stun: 0, glow: 0 }); go('intro'); };
   b.bind = () => { if (['dead', 'sleep', 'intro'].includes(b.state) || open()) return; if (!catchable()) { world.say('힘으로 버텨요! 달려올 때 묶어요', 'warn'); return; } go('bound', { long: 7.5 }); D.calm(); hold(); world.fx('bound'); world.say('발이 묶였어요! 갑옷 틈을 쏴요!', 'good'); };
+  b.freeze = () => { if (['dead', 'sleep', 'intro'].includes(b.state) || open()) return; go('bound', { long: 5 }); D.calm(); hold(); world.fx('ice'); world.say('꽁꽁 얼었어요! 갑옷 틈을 쏴요!', 'good'); };
   b.damage = (d, head, ram) => {
     if (['sleep', 'dead', 'intro'].includes(b.state)) return 0; const o = open(); d = Math.max(1, Math.round(d * (ram ? 1 : o ? 1.6 : 0.2)));
     if (!o && !ram && clock - told > 7) { told = clock; world.say(b.mad ? '갑옷이 튕겨내요! 달려올 때 가시뿌리로 묶어요' : '갑옷이 튕겨내요! 기둥에 부딪히게 해요', 'warn', 3); }

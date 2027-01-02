@@ -12,6 +12,7 @@ export function makeBoss(D, world) {
   const next = () => { if (count >= 2) { count = 0; go('tired', { weak: 1.5 }); world.say('사슴이 지쳤어요! 지금 쏴요!', 'good'); return; } const L = b.mad ? ['charge', 'roots', 'seeds', 'leaves'] : ['charge', 'roots', 'seeds'], w = L.map(s => (s === last ? 0.2 : 1) * (s === 'charge' && dist() < 6 ? 0.3 : 1)); let r = Math.random() * w.reduce((a, v) => a + v), i = 0; while ((r -= w[i]) > 0) i++; last = L[i]; count++; go(last, { n: 1 }); };
   b.start = () => { Object.assign(b, { hp: HP, stag: 0, mad: false }); last = ''; count = 0; D.stop(); D.pos.set(0, 0, 11); D.set({ yaw: Math.PI, dash: 0, turn: 0 }); D.place(); Object.assign(C, { low: 0, nod: 0, stun: 0, glow: 0 }); go('intro'); };
   const fall = (long, txt) => { go('stun', { weak: 1.6, long }); D.calm(); hold(); world.fx('crash'); world.say(txt, 'good'); };
+  b.freeze = () => { if (!['sleep', 'dead', 'intro', 'stun'].includes(b.state)) fall(5, '꽁꽁 얼었어요! 지금 쏴요!'); };
   b.damage = (d, head) => { if (['sleep', 'dead', 'intro'].includes(b.state)) return 0; d = Math.round(d * b.weak); b.hp = Math.max(0, b.hp - d); if (b.hp === 0) { go('dead'); D.calm(); hold(); world.fx('dead'); return d; } if (!b.mad && b.hp < HP * 0.4) { b.mad = true; world.fx('cry'); world.say('사슴이 화났어요! 나뭇잎 칼날을 조심해요', 'warn'); } if (b.state !== 'stun') { b.stag += d * (head ? 1.5 : 1); if (b.stag > STAG) { b.stag = 0; fall(4.5, '사슴이 비틀거려요! 지금 쏴요!'); } } return d; };
   Object.defineProperty(b, 'bar', { get: () => b.state === 'stun' ? 1 - b.t / b.long : b.stag / STAG });
   b.step = dt => {
